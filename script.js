@@ -1,413 +1,102 @@
-/* =========================
-   TYPING EFFECT
-========================= */
+document.addEventListener('DOMContentLoaded', () => {
+  const menuToggle = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.nav-links');
 
-const typingText = document.querySelector(".typing-text");
+  if (menuToggle && nav) {
+    menuToggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('active');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.innerHTML = open
+        ? '<i class="fa-solid fa-xmark"></i>'
+        : '<i class="fa-solid fa-bars"></i>';
+    });
 
-const words = [
-"Professional Reels",
-"YouTube Video Editor",
-"CapCut Editor",
-"DaVinci Resolve Editor",
-"Social Media Content Editor"
-];
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+      });
+    });
+  }
 
-let wordIndex = 0;
-let letterIndex = 0;
-let isDeleting = false;
+  // One reusable toggle system for videos, thumbnails and certificates.
+  document.querySelectorAll('[data-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.toggle;
+      const target = document.getElementById(id);
+      if (!target) return;
 
-function typeEffect(){
+      const isOpen = !target.hidden;
+      document.querySelectorAll('.playlist-box:not([hidden]), .extra-thumbs:not([hidden]), .certificate-preview:not([hidden])').forEach(openTarget => {
+        if (openTarget !== target) openTarget.hidden = true;
+      });
+      document.querySelectorAll('[data-toggle]').forEach(other => {
+        if (other !== button) other.setAttribute('aria-expanded', 'false');
+      });
 
-if(!typingText) return;
+      target.hidden = isOpen;
+      button.setAttribute('aria-expanded', String(!isOpen));
 
-const currentWord = words[wordIndex];
+      if (!isOpen) {
+        requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      }
+    });
+  });
 
-if(isDeleting){
+  // Typing headline.
+  const typingText = document.querySelector('.typing-text');
+  const words = [
+    'Professional Reels',
+    'YouTube Video Editor',
+    'CapCut Editor',
+    'DaVinci Resolve Editor',
+    'Social Media Content Editor'
+  ];
+  let wordIndex = 0;
+  let letterIndex = 0;
+  let deleting = false;
 
-typingText.textContent =
-currentWord.substring(0, letterIndex--);
+  function typeEffect() {
+    if (!typingText) return;
+    const word = words[wordIndex];
+    typingText.textContent = deleting
+      ? word.slice(0, Math.max(0, letterIndex--))
+      : word.slice(0, letterIndex++);
 
-}else{
+    let delay = deleting ? 55 : 90;
+    if (!deleting && letterIndex > word.length) {
+      deleting = true;
+      delay = 1400;
+    } else if (deleting && letterIndex < 0) {
+      deleting = false;
+      letterIndex = 0;
+      wordIndex = (wordIndex + 1) % words.length;
+      delay = 300;
+    }
+    window.setTimeout(typeEffect, delay);
+  }
+  typeEffect();
 
-typingText.textContent =
-currentWord.substring(0, letterIndex++);
+  // Mouse/touch-friendly horizontal dragging for desktop trackpads and mice.
+  document.querySelectorAll('.video-slider, .thumb-row').forEach(slider => {
+    let dragging = false;
+    let startX = 0;
+    let startScroll = 0;
 
-}
-
-let speed = 100;
-
-if(!isDeleting && letterIndex === currentWord.length){
-
-speed = 1500;
-isDeleting = true;
-
-}
-
-else if(isDeleting && letterIndex === 0){
-
-isDeleting = false;
-
-wordIndex++;
-
-if(wordIndex === words.length){
-wordIndex = 0;
-}
-
-speed = 300;
-
-}
-
-setTimeout(typeEffect, speed);
-
-}
-
-typeEffect();
-
-/* =========================
-   CLOSE ALL PLAYLISTS
-========================= */
-
-function closeAllPlaylists(){
-
-const allBoxes =
-document.querySelectorAll(
-".playlist-box, .mobile-playlist"
-);
-
-allBoxes.forEach((box)=>{
-
-box.style.display = "none";
-
+    slider.addEventListener('pointerdown', event => {
+      dragging = true;
+      startX = event.clientX;
+      startScroll = slider.scrollLeft;
+      slider.setPointerCapture?.(event.pointerId);
+    });
+    slider.addEventListener('pointermove', event => {
+      if (!dragging) return;
+      slider.scrollLeft = startScroll - (event.clientX - startX) * 1.2;
+    });
+    const stop = () => { dragging = false; };
+    slider.addEventListener('pointerup', stop);
+    slider.addEventListener('pointercancel', stop);
+    slider.addEventListener('pointerleave', stop);
+  });
 });
-
-}
-
-/* =========================
-   CAPCUT
-========================= */
-
-function toggleCapcut(){
-
-const box =
-document.getElementById("capcutBox");
-
-if(!box) return;
-
-if(box.style.display === "block"){
-
-box.style.display = "none";
-
-}else{
-
-closeAllPlaylists();
-
-box.style.display = "block";
-
-box.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
-
-}
-
-/* =========================
-   DAVINCI
-========================= */
-
-function toggleDavinci(){
-
-const box =
-document.getElementById("davinciBox");
-
-if(!box) return;
-
-if(box.style.display === "block"){
-
-box.style.display = "none";
-
-}else{
-
-closeAllPlaylists();
-
-box.style.display = "block";
-
-box.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
-
-}
-
-/* =========================
-   IAS
-========================= */
-
-function toggleIAS(){
-
-const box =
-window.innerWidth <= 768
-? document.getElementById("mobileIasBox")
-: document.getElementById("iasBox");
-
-if(!box) return;
-
-if(box.style.display === "block"){
-
-box.style.display = "none";
-
-}else{
-
-closeAllPlaylists();
-
-box.style.display = "block";
-
-box.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
-
-}
-
-/* =========================
-   MAA
-========================= */
-
-function toggleMaa(){
-
-const box =
-window.innerWidth <= 768
-? document.getElementById("mobileMaaBox")
-: document.getElementById("maaBox");
-
-if(!box) return;
-
-if(box.style.display === "block"){
-
-box.style.display = "none";
-
-}else{
-
-closeAllPlaylists();
-
-box.style.display = "block";
-
-box.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
-
-}
-
-/* =========================
-   CRYPTO
-========================= */
-
-function toggleCrypto(){
-
-const box =
-window.innerWidth <= 768
-? document.getElementById("mobileCryptoBox")
-: document.getElementById("cryptoBox");
-
-if(!box) return;
-
-if(box.style.display === "block"){
-
-box.style.display = "none";
-
-}else{
-
-closeAllPlaylists();
-
-box.style.display = "block";
-
-box.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
-
-}
-
-/* =========================
-   FREELANCE
-========================= */
-
-function toggleFreelance(){
-
-const box =
-window.innerWidth <= 768
-? document.getElementById("mobileFreelanceBox")
-: document.getElementById("freelanceBox");
-
-if(!box) return;
-
-if(box.style.display === "block"){
-
-box.style.display = "none";
-
-}else{
-
-closeAllPlaylists();
-
-box.style.display = "block";
-
-box.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
-
-}
-
-function toggleIASThumbs(){
-
-const box =
-document.getElementById("iasThumbs");
-
-box.style.display =
-box.style.display === "grid"
-? "none"
-: "grid";
-
-}
-
-function toggleMaaThumbs(){
-
-const box =
-document.getElementById("maaThumbs");
-
-box.style.display =
-box.style.display === "grid"
-? "none"
-: "grid";
-
-}
-
-function toggleCryptoThumbs(){
-
-const box =
-document.getElementById("cryptoThumbs");
-
-box.style.display =
-box.style.display === "grid"
-? "none"
-: "grid";
-
-}
-
-/* =========================
-   SCROLL ANIMATION
-========================= */
-
-const observer =
-new IntersectionObserver((entries)=>{
-
-entries.forEach((entry)=>{
-
-if(entry.isIntersecting){
-
-entry.target.classList.add("show");
-
-}
-
-});
-
-},{
-
-threshold:0.2
-});
-
-const hiddenElements =
-document.querySelectorAll(
-'.skill-card,.project-card,.service-card,.thumb-card,.video-card,.playlist-box'
-);
-
-hiddenElements.forEach((el)=>{
-observer.observe(el);
-});
-
-/* =========================
-   PAGE LOAD
-========================= */
-
-window.addEventListener("load", ()=>{
-
-closeAllPlaylists();
-
-});
-
-/* =========================
-   AUTO HORIZONTAL SCROLL
-========================= */
-
-const sliders =
-document.querySelectorAll(".video-slider");
-
-sliders.forEach((slider)=>{
-
-let isDown = false;
-let startX;
-let scrollLeft;
-
-slider.addEventListener("mousedown",(e)=>{
-
-isDown = true;
-
-startX =
-e.pageX - slider.offsetLeft;
-
-scrollLeft =
-slider.scrollLeft;
-
-});
-
-slider.addEventListener("mouseleave",()=>{
-
-isDown = false;
-
-});
-
-slider.addEventListener("mouseup",()=>{
-
-isDown = false;
-
-});
-
-slider.addEventListener("mousemove",(e)=>{
-
-if(!isDown) return;
-
-e.preventDefault();
-
-const x =
-e.pageX - slider.offsetLeft;
-
-const walk =
-(x - startX) * 2;
-
-slider.scrollLeft =
-scrollLeft - walk;
-
-});
-
-});
-
-function toggleCertificate(id){
-
-const cert =
-document.getElementById(id);
-
-cert.classList.toggle("active");
-
-}
