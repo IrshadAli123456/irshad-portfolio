@@ -386,3 +386,74 @@ document.querySelectorAll('.shorts').forEach(box => {
     show(0);
   });
 })();
+
+// Menu neeche scroll par chhupe, mobile dots, skills animation, certificate visuals
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.querySelector('nav'), bar = document.querySelector('.channelbar');
+  let last = scrollY, hidden = false;
+  const place = () => { if (bar) bar.style.top = (hidden ? 0 : nav.offsetHeight) + 'px'; };
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - last) < 8) return;
+    const hide = y > last && y > 250;
+    last = y;
+    if (hide !== hidden) { hidden = hide; nav.classList.toggle('away', hide); place(); }
+  }, { passive: true });
+  addEventListener('resize', place);
+  nav.addEventListener('focusin', () => { hidden = false; nav.classList.remove('away'); place(); });
+
+  document.querySelectorAll('.slider').forEach(slider => {
+    const rail = slider.querySelector('.rail'), items = [...rail.children];
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    dots.setAttribute('aria-hidden', 'true');
+    items.forEach(() => dots.append(document.createElement('i')));
+    slider.append(dots);
+    const mark = () => {
+      const step = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : 1;
+      let i = Math.round(rail.scrollLeft / (step || 1));
+      if (rail.scrollLeft > 0 && rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 4) i = items.length - 1;
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    };
+    rail.addEventListener('scroll', mark, { passive: true });
+    mark();
+  });
+
+  const skillIO = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    skillIO.unobserve(e.target);
+    e.target.classList.add('in');
+    const num = e.target.querySelector('strong'), end = parseInt(num.textContent, 10);
+    if (calm) return;
+    const start = performance.now();
+    (function count(t) {
+      const p = Math.min(1, Math.max(0, (t - start) / 1400));
+      num.textContent = Math.round(end * p) + '%';
+      if (p < 1) requestAnimationFrame(count);
+    })(start);
+  }), { threshold: .35 });
+  document.querySelectorAll('.skill').forEach((s, i) => { s.style.setProperty('--d', (i % 4) * .12 + 's'); skillIO.observe(s); });
+
+  const themes = {
+    'Graphic Design': ['graphic', ['🎨', '✒️', '🖌️', '◆', '●', '▲']],
+    'Digital Marketing': ['marketing', ['📈', '📣', '👍', '🎯', '💬', '🔗']],
+    'Web Design': ['web', ['</>', '{ }', '💻', '#', '🌐', '( )']]
+  };
+  document.querySelectorAll('.cert').forEach(card => {
+    const theme = themes[card.querySelector('b').textContent.trim()];
+    if (!theme) return;
+    card.classList.add(theme[0]);
+    const cover = card.querySelector('.cover'), stage = document.createElement('div');
+    stage.className = 'stage';
+    cover.replaceWith(stage);
+    stage.append(cover);
+    theme[1].forEach((symbol, i) => {
+      const s = document.createElement('span');
+      s.textContent = symbol;
+      s.setAttribute('aria-hidden', 'true');
+      s.style.animationDelay = -i * .7 + 's';
+      stage.append(s);
+    });
+  });
+})();
