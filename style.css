@@ -115,3 +115,37 @@ nav{background:#040408cc}
 .head img[src$="nextgen.webp"]{object-fit:cover;padding:3px}
 @media(max-width:600px){#skills .skill{flex-basis:100%}}
 
+
+/* categories, slider, channel navigation */
+.channelbar{position:sticky;z-index:4;display:flex;gap:10px;overflow-x:auto;padding:10px;background:#040408e6;border-radius:0 0 16px 16px}
+.channelbar a,.tabs button{flex:0 0 auto;padding:9px 18px;border-radius:30px;border:1px solid #ffffff40;background:#ffffff10;color:#eef;font:inherit;font-weight:700;cursor:pointer}
+.channelbar a{margin:auto}
+.chapter{scroll-margin-top:150px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 10px}
+.tabs button.active{background:#8fe9ff;color:#05131a}
+.slider{display:flex;align-items:center;gap:8px;min-width:0}.slider[hidden]{display:none}
+.chapter .rail{display:flex;flex:1;min-width:0;gap:14px;overflow-x:auto;padding:18px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.chapter .rail>*{flex:0 0 calc((100% - 56px)/5);min-width:0;align-self:flex-start;scroll-snap-align:start}
+.arrow{flex:0 0 42px;height:42px;border-radius:50%;border:1px solid #8fe9ff88;background:#ffffff14;color:#fff;font-size:1.6rem;cursor:pointer}
+.arrow:hover{background:#8fe9ff;color:#05131a}
+@media(max-width:1100px){.chapter .rail>*{flex-basis:calc((100% - 28px)/3)}}
+@media(max-width:600px){.chapter .rail>*{flex-basis:calc((100% - 14px)/2)}.arrow{flex-basis:32px;height:32px}.chapter{padding-inline:10px}}
+body{overflow-x:clip}
+
+/* nav buttons */
+nav{align-items:center}
+nav div{display:flex;flex-wrap:wrap;gap:10px}
+nav a{margin:0;padding:8px 18px;border-radius:30px;border:1px solid #8fe9ff66;background:#ffffff10;color:#eef;font-weight:700;transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+nav a:hover,nav a:focus-visible{background:#8fe9ff;color:#05131a;transform:translateY(-3px) scale(1.08);box-shadow:0 8px 22px #8fe9ff66}
+@media(max-width:700px){nav{flex-direction:column;justify-content:center;gap:10px;padding:10px}nav div{justify-content:center;gap:6px;width:100%}nav a{flex:1 1 auto;text-align:center;padding:7px 6px;font-size:.85rem}.chapter{scroll-margin-top:180px}}
+/* channel buttons in logo colours */
+.channelbar a{--c1:#8fe9ff;--c2:#7b5cff;border:2px solid transparent;background:linear-gradient(#0b0b16,#0b0b16) padding-box,linear-gradient(90deg,var(--c1),var(--c2),var(--c1)) border-box;background-size:200% 100%;color:#fff;animation:flow 3s linear infinite;box-shadow:0 0 10px color-mix(in srgb,var(--c1) 35%,transparent);transition:transform .25s,box-shadow .25s}
+.channelbar a:hover,.channelbar a:focus-visible{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c1));background-size:200% 100%;text-shadow:0 1px 4px #000;transform:translateY(-3px) scale(1.08);box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 70%,transparent)}
+.channelbar a[data-channel="NextGen Edit"]{--c1:#d99a5b;--c2:#8a4f28}
+.channelbar a[data-channel="A+ IAS Academy"]{--c1:#ff9010;--c2:#2f45e0}
+.channelbar a[data-channel="Maa Education"]{--c1:#ffc233;--c2:#1e8bff}
+.channelbar a[data-channel="Crypto Hacks India"]{--c1:#17b8c4;--c2:#2340a8}
+.channelbar a[data-channel="Freelance Projects"]{--c1:#ff8a00;--c2:#ffd27a}
+@keyframes flow{to{background-position:200% 0}}
+/* long videos: 4 per row on desktop/laptop */
+@media(min-width:1101px){.chapter .slider.long .rail>*{flex-basis:calc((100% - 42px)/4)}}
