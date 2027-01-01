@@ -327,3 +327,62 @@ document.querySelectorAll('.shorts').forEach(box => {
     box.remove();
   }
 });
+// Category buttons, 5 items ek baar mein, arrows aur channel navigation
+(() => {
+  const chapters = [...document.querySelectorAll('.chapter')];
+  const bar = document.createElement('div');
+  bar.className = 'channelbar';
+  chapters.forEach((ch, n) => {
+    ch.id = 'channel-' + n;
+    const link = document.createElement('a');
+    link.href = '#' + ch.id;
+    link.textContent = ch.querySelector('h3').textContent;
+    link.dataset.channel = link.textContent;
+    bar.append(link);
+  });
+  const work = document.querySelector('#work');
+  work.prepend(bar);
+  const place = () => bar.style.top = document.querySelector('nav').offsetHeight + 'px';
+  place();
+  addEventListener('resize', place);
+
+  chapters.forEach(ch => {
+    const groups = [];
+    ch.querySelectorAll(':scope > h4').forEach(h => {
+      const list = h.nextElementSibling;
+      if (!list) return;
+      if (!list.classList.contains('empty') && list.querySelector('a,div') && !list.querySelector('.empty')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'slider';
+        list.classList.add('rail');
+        const arrow = (text, dir, label) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'arrow'; b.textContent = text;
+          b.setAttribute('aria-label', label);
+          b.onclick = () => list.scrollBy({ left: dir * list.clientWidth, behavior: 'smooth' });
+          return b;
+        };
+        list.replaceWith(wrap);
+        wrap.append(arrow('‹', -1, 'Pichhle'), list, arrow('›', 1, 'Agle'));
+        const name = h.textContent.replace(/\s*\(\d+\)/, '').replace('Posts & ', '');
+        if (name === 'Long Videos') wrap.classList.add('long');
+        groups.push({ name: `${name} (${list.children.length})`, wrap });
+      } else list.remove();
+      h.remove();
+    });
+    if (!groups.length) return;
+    const tabs = document.createElement('div');
+    tabs.className = 'tabs';
+    const show = i => groups.forEach((g, k) => {
+      g.wrap.hidden = k !== i;
+      tabs.children[k].classList.toggle('active', k === i);
+    });
+    groups.forEach((g, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = g.name; b.onclick = () => show(i);
+      tabs.append(b);
+    });
+    ch.append(tabs, ...groups.map(g => g.wrap));
+    show(0);
+  });
+})();
